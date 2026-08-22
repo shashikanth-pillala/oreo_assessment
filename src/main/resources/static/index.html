@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Ticket System - Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Customer Support Ticket System</h1>
+        <nav>
+            <a href="index.html">Dashboard</a>
+            <a href="tickets.html">View Tickets</a>
+            <a href="create.html">Create Ticket</a>
+        </nav>
+    </header>
+
+    <main>
+        <h2>Dashboard</h2>
+        <div id="message" class="error"></div>
+        
+        <div class="stats-grid">
+            <a href="tickets.html" style="text-decoration:none; color:inherit;">
+                <div class="stat-card">
+                    <h3>Total Tickets</h3>
+                    <p id="count-total">0</p>
+                </div>
+            </a>
+            <a href="tickets.html?status=OPEN" style="text-decoration:none; color:inherit;">
+                <div class="stat-card">
+                    <h3>Open</h3>
+                    <p id="count-open">0</p>
+                </div>
+            </a>
+            <a href="tickets.html?status=IN_PROGRESS" style="text-decoration:none; color:inherit;">
+                <div class="stat-card">
+                    <h3>In Progress</h3>
+                    <p id="count-inprogress">0</p>
+                </div>
+            </a>
+            <a href="tickets.html?status=RESOLVED" style="text-decoration:none; color:inherit;">
+                <div class="stat-card">
+                    <h3>Resolved</h3>
+                    <p id="count-resolved">0</p>
+                </div>
+            </a>
+            <a href="tickets.html?status=CLOSED" style="text-decoration:none; color:inherit;">
+                <div class="stat-card">
+                    <h3>Closed</h3>
+                    <p id="count-closed">0</p>
+                </div>
+            </a>
+        </div>
+    </main>
+
+    <script src="app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', loadDashboardStats);
+    </script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Ticket System - Create Ticket</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Customer Support Ticket System</h1>
+        <nav>
+            <a href="index.html">Dashboard</a>
+            <a href="tickets.html">View Tickets</a>
+            <a href="create.html">Create Ticket</a>
+        </nav>
+    </header>
+
+    <main>
+        <h2>Create a New Ticket</h2>
+        <div id="message"></div>
+        
+        <form id="createTicketForm">
+            <div class="form-group">
+                <label for="title">Title</label>
+                <input type="text" id="title" required>
+            </div>
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea id="description" rows="4" required></textarea>
+            </div>
+            <div class="form-group">
+                <label for="priority">Priority</label>
+                <select id="priority" required>
+                    <option value="">Select Priority</option>
+                    <option value="LOW">Low</option>
+                    <option value="MEDIUM">Medium</option>
+                    <option value="HIGH">High</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="customerId">Customer</label>
+                <select id="customerId" required>
+                    <option value="">Select a Customer</option>
+                </select>
+            </div>
+            <button type="submit">Create Ticket</button>
+        </form>
+    </main>
+
+    <script src="app.js"></script>
+    <script>
+        document.getElementById('createTicketForm').addEventListener('submit', handleCreateTicket);
+        document.addEventListener('DOMContentLoaded', loadCustomersForDropdown);
+    </script>
+</body>
+</html>
