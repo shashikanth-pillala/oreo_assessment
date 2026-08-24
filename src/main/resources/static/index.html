@@ -2,54 +2,155 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Ticket System - Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Support System - Dashboard</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <header>
-        <h1>Customer Support Ticket System</h1>
-        <nav>
-            <a href="index.html">Dashboard</a>
-            <a href="tickets.html">View Tickets</a>
-            <a href="create.html">Create Ticket</a>
-        </nav>
+        <div class="nav-container">
+            <a href="index.html" class="brand">
+                <div class="brand-icon">🎫</div>
+                <div>
+                    <div class="brand-title">TicketHub</div>
+                    <div class="brand-subtitle">Customer Support Portal</div>
+                </div>
+            </a>
+            <nav>
+                <a href="index.html" class="active">Dashboard</a>
+                <a href="tickets.html">View Tickets</a>
+                <a href="create.html" class="btn-nav-action">+ Create Ticket</a>
+            </nav>
+        </div>
     </header>
 
     <main>
-        <h2>Dashboard</h2>
-        <div id="message" class="error"></div>
-        
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Overview Dashboard</h1>
+                <p class="page-desc">Real-time status tracking & workflow metrics for support tickets</p>
+            </div>
+            <div>
+                <a href="create.html" class="btn btn-primary">+ New Ticket</a>
+            </div>
+        </div>
+
+        <div id="message" style="display:none;"></div>
+
+        <!-- Metrics Grid -->
         <div class="stats-grid">
-            <a href="tickets.html" style="text-decoration:none; color:inherit;">
-                <div class="stat-card">
-                    <h3>Total Tickets</h3>
-                    <p id="count-total">0</p>
+            <a href="tickets.html" class="stat-link">
+                <div class="stat-card card-total">
+                    <div class="stat-header">
+                        <h3>Total Tickets</h3>
+                        <span class="stat-icon">📊</span>
+                    </div>
+                    <p class="stat-number" id="count-total">0</p>
+                    <span class="stat-subtext">All time records</span>
                 </div>
             </a>
-            <a href="tickets.html?status=OPEN" style="text-decoration:none; color:inherit;">
-                <div class="stat-card">
-                    <h3>Open</h3>
-                    <p id="count-open">0</p>
+
+            <a href="tickets.html?status=OPEN" class="stat-link">
+                <div class="stat-card card-open">
+                    <div class="stat-header">
+                        <h3>Open</h3>
+                        <span class="stat-icon">🔵</span>
+                    </div>
+                    <p class="stat-number" id="count-open">0</p>
+                    <span class="stat-subtext">Needs agent assignment</span>
                 </div>
             </a>
-            <a href="tickets.html?status=IN_PROGRESS" style="text-decoration:none; color:inherit;">
-                <div class="stat-card">
-                    <h3>In Progress</h3>
-                    <p id="count-inprogress">0</p>
+
+            <a href="tickets.html?status=ASSIGNED" class="stat-link">
+                <div class="stat-card card-assigned">
+                    <div class="stat-header">
+                        <h3>Assigned</h3>
+                        <span class="stat-icon">🟣</span>
+                    </div>
+                    <p class="stat-number" id="count-assigned">0</p>
+                    <span class="stat-subtext">Assigned to agent</span>
                 </div>
             </a>
-            <a href="tickets.html?status=RESOLVED" style="text-decoration:none; color:inherit;">
-                <div class="stat-card">
-                    <h3>Resolved</h3>
-                    <p id="count-resolved">0</p>
+
+            <a href="tickets.html?status=IN_PROGRESS" class="stat-link">
+                <div class="stat-card card-progress">
+                    <div class="stat-header">
+                        <h3>In Progress</h3>
+                        <span class="stat-icon">🟡</span>
+                    </div>
+                    <p class="stat-number" id="count-inprogress">0</p>
+                    <span class="stat-subtext">Active investigation</span>
                 </div>
             </a>
-            <a href="tickets.html?status=CLOSED" style="text-decoration:none; color:inherit;">
-                <div class="stat-card">
-                    <h3>Closed</h3>
-                    <p id="count-closed">0</p>
+
+            <a href="tickets.html?status=RESOLVED" class="stat-link">
+                <div class="stat-card card-resolved">
+                    <div class="stat-header">
+                        <h3>Resolved</h3>
+                        <span class="stat-icon">🟢</span>
+                    </div>
+                    <p class="stat-number" id="count-resolved">0</p>
+                    <span class="stat-subtext">Ready to close</span>
                 </div>
             </a>
+
+            <a href="tickets.html?status=CLOSED" class="stat-link">
+                <div class="stat-card card-closed">
+                    <div class="stat-header">
+                        <h3>Closed</h3>
+                        <span class="stat-icon">⚪</span>
+                    </div>
+                    <p class="stat-number" id="count-closed">0</p>
+                    <span class="stat-subtext">Archived & completed</span>
+                </div>
+            </a>
+        </div>
+
+        <!-- Recent Tickets Card -->
+        <div class="content-card">
+            <div class="card-title-row">
+                <div>
+                    <h3>Recent Tickets</h3>
+                    <p style="color:var(--text-secondary); font-size:0.85rem; margin-top:2px;">Latest support tickets created in the system</p>
+                </div>
+                <a href="tickets.html" class="btn btn-secondary btn-sm">View All Tickets &rarr;</a>
+            </div>
+            
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ticket ID</th>
+                            <th>Title</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Customer</th>
+                            <th>Assigned Agent</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recentTicketsBody">
+                        <tr>
+                            <td colspan="7" style="text-align:center; padding:24px; color:var(--text-muted);">
+                                Loading tickets...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Workflow rules quick reference -->
+        <div class="content-card" style="background:#f8fafc;">
+            <h3 style="font-size:0.95rem; margin-bottom:8px; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.04em;">Workflow State Machine</h3>
+            <p style="font-size:0.9rem; color:var(--text-secondary);">
+                Tickets follow a strict lifecycle order: 
+                <strong>OPEN</strong> (Created) &rarr; 
+                <strong>ASSIGNED</strong> (Agent assigned) &rarr; 
+                <strong>IN_PROGRESS</strong> (Investigation started) &rarr; 
+                <strong>RESOLVED</strong> (Fix verified) &rarr; 
+                <strong>CLOSED</strong> (Archived).
+            </p>
         </div>
     </main>
 

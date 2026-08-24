@@ -2,77 +2,138 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Ticket System - View Tickets</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Support System - Tickets</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <header>
-        <h1>Customer Support Ticket System</h1>
-        <nav>
-            <a href="index.html">Dashboard</a>
-            <a href="tickets.html">View Tickets</a>
-            <a href="create.html">Create Ticket</a>
-        </nav>
+        <div class="nav-container">
+            <a href="index.html" class="brand">
+                <div class="brand-icon">🎫</div>
+                <div>
+                    <div class="brand-title">TicketHub</div>
+                    <div class="brand-subtitle">Customer Support Portal</div>
+                </div>
+            </a>
+            <nav>
+                <a href="index.html">Dashboard</a>
+                <a href="tickets.html" class="active">View Tickets</a>
+                <a href="create.html" class="btn-nav-action">+ Create Ticket</a>
+            </nav>
+        </div>
     </header>
 
     <main>
-        <h2>Tickets List</h2>
-        <div id="message"></div>
-
-        <div class="filters">
-            <div class="form-group">
-                <label for="filterTitle">Search Title</label>
-                <input type="text" id="filterTitle" placeholder="Search...">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Support Tickets</h1>
+                <p class="page-desc">Filter, search, and manage customer tickets</p>
             </div>
-            <div class="form-group">
-                <label for="filterStatus">Status</label>
-                <select id="filterStatus">
-                    <option value="">All</option>
-                    <option value="OPEN">Open</option>
-                    <option value="ASSIGNED">Assigned</option>
-                    <option value="IN_PROGRESS">In Progress</option>
-                    <option value="RESOLVED">Resolved</option>
-                    <option value="CLOSED">Closed</option>
-                </select>
+            <div style="display:flex; gap:10px; align-items:center;">
+                <span id="filteredCountBadge" class="badge" style="background:#e2e8f0; color:#334155; padding:6px 12px; font-size:0.85rem;">0 tickets</span>
+                <a href="create.html" class="btn btn-primary">+ New Ticket</a>
             </div>
-            <div class="form-group">
-                <label for="filterPriority">Priority</label>
-                <select id="filterPriority">
-                    <option value="">All</option>
-                    <option value="LOW">Low</option>
-                    <option value="MEDIUM">Medium</option>
-                    <option value="HIGH">High</option>
-                </select>
-            </div>
-            <button onclick="loadTicketsList()">Apply Filters</button>
         </div>
-        
-        <table>
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Title</th>
-                    <th>Priority</th>
-                    <th>Status</th>
-                    <th>Customer</th>
-                    <th>Agent</th>
-                    <th>Created At</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody id="ticketsTableBody">
-                <!-- Rows will be injected here -->
-            </tbody>
-        </table>
+
+        <div id="message" style="display:none;"></div>
+
+        <!-- Filter Controls -->
+        <div class="filters-card">
+            <div class="filters-grid">
+                <div class="form-group">
+                    <label for="filterTitle">Search Title</label>
+                    <input type="text" id="filterTitle" placeholder="Filter by keyword...">
+                </div>
+
+                <div class="form-group">
+                    <label for="filterStatus">Status</label>
+                    <select id="filterStatus">
+                        <option value="">All Statuses</option>
+                        <option value="OPEN">Open</option>
+                        <option value="ASSIGNED">Assigned</option>
+                        <option value="IN_PROGRESS">In Progress</option>
+                        <option value="RESOLVED">Resolved</option>
+                        <option value="CLOSED">Closed</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="filterPriority">Priority</label>
+                    <select id="filterPriority">
+                        <option value="">All Priorities</option>
+                        <option value="HIGH">High</option>
+                        <option value="MEDIUM">Medium</option>
+                        <option value="LOW">Low</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="filterAgent">Agent</label>
+                    <select id="filterAgent">
+                        <option value="">All Agents</option>
+                    </select>
+                </div>
+
+                <button class="btn btn-primary" onclick="loadTicketsList()">Apply</button>
+                <button class="btn btn-secondary" onclick="resetFilters()">Reset</button>
+            </div>
+        </div>
+
+        <!-- Tickets Table Card -->
+        <div class="content-card">
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ticket ID</th>
+                            <th>Title</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Customer</th>
+                            <th>Assigned Agent</th>
+                            <th>Created At</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ticketsTableBody">
+                        <!-- Populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="empty-state" style="display:none;">
+                <div class="empty-state-icon">📋</div>
+                <h4>No tickets found</h4>
+                <p>No support tickets match the selected filters. Try adjusting your search query or reset the filters.</p>
+                <button class="btn btn-secondary" onclick="resetFilters()">Clear Filters</button>
+            </div>
+        </div>
     </main>
 
     <script src="app.js"></script>
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadAgentsFilterDropdown();
+
+            // Check URL parameters for status filter
             const params = new URLSearchParams(window.location.search);
             if (params.has('status')) {
-                document.getElementById('filterStatus').value = params.get('status');
+                const statusSelect = document.getElementById('filterStatus');
+                if (statusSelect) statusSelect.value = params.get('status');
             }
+
+            // Real-time title search trigger on Enter key
+            document.getElementById('filterTitle')?.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') loadTicketsList();
+            });
+
+            // Status & priority immediate filter change
+            document.getElementById('filterStatus')?.addEventListener('change', loadTicketsList);
+            document.getElementById('filterPriority')?.addEventListener('change', loadTicketsList);
+            document.getElementById('filterAgent')?.addEventListener('change', loadTicketsList);
+
             loadTicketsList();
         });
     </script>

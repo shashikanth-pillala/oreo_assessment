@@ -2,49 +2,159 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Ticket System - Ticket Details</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Support System - Ticket Details</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <header>
-        <h1>Customer Support Ticket System</h1>
-        <nav>
-            <a href="index.html">Dashboard</a>
-            <a href="tickets.html">View Tickets</a>
-            <a href="create.html">Create Ticket</a>
-        </nav>
+        <div class="nav-container">
+            <a href="index.html" class="brand">
+                <div class="brand-icon">🎫</div>
+                <div>
+                    <div class="brand-title">TicketHub</div>
+                    <div class="brand-subtitle">Customer Support Portal</div>
+                </div>
+            </a>
+            <nav>
+                <a href="index.html">Dashboard</a>
+                <a href="tickets.html">View Tickets</a>
+                <a href="create.html" class="btn-nav-action">+ Create Ticket</a>
+            </nav>
+        </div>
     </header>
 
     <main>
-        <h2>Ticket Details</h2>
-        <div id="message"></div>
-
-        <div id="ticketInfo" style="display:none; margin-bottom:20px;">
-            <p><strong>ID:</strong> <span id="t-id"></span></p>
-            <p><strong>Title:</strong> <span id="t-title"></span></p>
-            <p><strong>Description:</strong> <span id="t-desc"></span></p>
-            <p><strong>Priority:</strong> <span id="t-priority"></span></p>
-            <p><strong>Status:</strong> <span id="t-status"></span></p>
-            <p><strong>Customer:</strong> <span id="t-customer"></span></p>
-            <p><strong>Agent:</strong> <span id="t-agent">Unassigned</span></p>
-            <p><strong>Created At:</strong> <span id="t-created"></span></p>
+        <div class="page-header">
+            <div style="display:flex; align-items:center; gap:16px;">
+                <a href="tickets.html" class="btn btn-secondary btn-sm">&larr; Back to Tickets</a>
+                <div>
+                    <h1 class="page-title" style="display:flex; align-items:center; gap:10px;">
+                        Ticket Details <span id="t-id" class="ticket-id" style="font-size:1.3rem;"></span>
+                    </h1>
+                </div>
+            </div>
+            <div>
+                <span id="t-status-badge" class="badge"></span>
+                <span id="t-priority-badge" class="badge" style="margin-left:6px;"></span>
+            </div>
         </div>
 
-        <div id="actions" style="display:none; padding:15px; border:1px solid #ccc; background-color:#f4f4f4;">
-            <h3>Actions</h3>
+        <div id="message" style="display:none;"></div>
+
+        <!-- Dynamic Visual Workflow Stepper -->
+        <div class="content-card" style="padding-bottom:16px;">
+            <h3 style="font-size:0.85rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-secondary); margin-bottom:16px;">Lifecycle Progress</h3>
             
-            <div id="assignSection" style="margin-bottom:15px;">
-                <label for="agentId">Assign to Agent:</label>
-                <select id="agentId" style="width:200px; display:inline-block;">
-                    <option value="">Select an Agent</option>
-                </select>
-                <button onclick="assignTicket()">Assign</button>
+            <div class="workflow-stepper">
+                <div class="step-line">
+                    <div id="stepperProgressLine" class="step-line-progress"></div>
+                </div>
+
+                <div id="step-open" class="step-item">
+                    <div class="step-circle">1</div>
+                    <div class="step-label">Open</div>
+                </div>
+
+                <div id="step-assigned" class="step-item">
+                    <div class="step-circle">2</div>
+                    <div class="step-label">Assigned</div>
+                </div>
+
+                <div id="step-in_progress" class="step-item">
+                    <div class="step-circle">3</div>
+                    <div class="step-label">In Progress</div>
+                </div>
+
+                <div id="step-resolved" class="step-item">
+                    <div class="step-circle">4</div>
+                    <div class="step-label">Resolved</div>
+                </div>
+
+                <div id="step-closed" class="step-item">
+                    <div class="step-circle">5</div>
+                    <div class="step-label">Closed</div>
+                </div>
             </div>
-            
-            <div id="statusSection">
-                <button id="btnInProgress" onclick="updateStatus('status')">Mark In Progress</button>
-                <button id="btnResolve" onclick="updateStatus('resolve')">Resolve</button>
-                <button id="btnClose" onclick="updateStatus('close')">Close</button>
+        </div>
+
+        <!-- Ticket Detail Content -->
+        <div id="ticketContent" style="display:none;">
+            <div class="ticket-details-grid">
+                <!-- Left: Ticket Core Info -->
+                <div class="content-card">
+                    <h3 style="font-size:1.1rem; margin-bottom:14px; color:var(--text-primary);">Ticket Information</h3>
+                    
+                    <div style="margin-bottom:18px;">
+                        <label style="color:var(--text-muted); font-size:0.75rem; text-transform:uppercase; letter-spacing:0.04em;">Title</label>
+                        <h2 id="t-title" style="font-size:1.3rem; font-weight:700; color:var(--text-primary); margin-top:4px;"></h2>
+                    </div>
+
+                    <div style="margin-bottom:20px;">
+                        <label style="color:var(--text-muted); font-size:0.75rem; text-transform:uppercase; letter-spacing:0.04em;">Description</label>
+                        <p id="t-desc" style="margin-top:6px; background:#f8fafc; border:1px solid var(--border-color); border-radius:var(--radius-md); padding:16px; color:var(--text-primary); white-space:pre-wrap; line-height:1.6;"></p>
+                    </div>
+
+                    <!-- Workflow Action Panel -->
+                    <div id="actionsCard" class="action-box">
+                        <h3 style="font-size:1rem; margin-bottom:8px; color:var(--text-primary);">Workflow Action</h3>
+                        <p id="actionPrompt" style="color:var(--text-secondary); font-size:0.9rem; margin-bottom:16px;"></p>
+
+                        <!-- Open State: Assign to Agent -->
+                        <div id="assignSection" style="display:none;">
+                            <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+                                <div style="flex:1; min-width:200px;">
+                                    <select id="agentId" style="width:100%;">
+                                        <option value="">Loading agents...</option>
+                                    </select>
+                                </div>
+                                <button class="btn btn-primary" onclick="assignTicket()">Assign Agent &rarr;</button>
+                            </div>
+                        </div>
+
+                        <!-- Assigned State: Mark In Progress -->
+                        <button id="btnInProgress" class="btn btn-warning" onclick="updateStatus('status')" style="display:none;">
+                            ▶ Begin Work (Mark In Progress)
+                        </button>
+
+                        <!-- In Progress State: Resolve -->
+                        <button id="btnResolve" class="btn btn-success" onclick="updateStatus('resolve')" style="display:none;">
+                            ✓ Mark as Resolved
+                        </button>
+
+                        <!-- Resolved State: Close -->
+                        <button id="btnClose" class="btn btn-secondary" onclick="updateStatus('close')" style="display:none;">
+                            🔒 Permanently Close Ticket
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right: Metadata Sidebar -->
+                <div>
+                    <div class="content-card">
+                        <h3 style="font-size:1.05rem; margin-bottom:16px; color:var(--text-primary);">Metadata</h3>
+                        
+                        <div class="detail-row">
+                            <span class="detail-label">Customer</span>
+                            <span id="t-customer" class="detail-value">-</span>
+                        </div>
+
+                        <div class="detail-row">
+                            <span class="detail-label">Assigned Agent</span>
+                            <span id="t-agent" class="detail-value">-</span>
+                        </div>
+
+                        <div class="detail-row">
+                            <span class="detail-label">Created At</span>
+                            <span id="t-created" class="detail-value" style="font-size:0.8rem;">-</span>
+                        </div>
+
+                        <div class="detail-row">
+                            <span class="detail-label">Last Updated</span>
+                            <span id="t-updated" class="detail-value" style="font-size:0.8rem;">-</span>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </main>
